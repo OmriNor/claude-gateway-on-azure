@@ -1,0 +1,14 @@
+claude
+.history/
+gateway/gateway.yaml
+gateway/app.yaml
+gateway/app-b.yaml
+certs/
+client/managed-settings.json
+client/desktop-config.json
+docs/setup/env.local.sh
+docs/setup/env.sh
+*.rendered
+agents/
+.agents/
+.DS_Store

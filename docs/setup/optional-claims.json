@@ -1,0 +1,8 @@
+{
+  "idToken": [
+    { "name": "email", "essential": false },
+    { "name": "upn", "essential": false }
+  ],
+  "accessToken": [],
+  "saml2Token": []
+}

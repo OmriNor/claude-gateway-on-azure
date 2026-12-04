@@ -1,0 +1,148 @@
+# Rendered by scripts/render.sh: double-at-sign placeholders are replaced at render time, ${VAR} is resolved by the gateway at boot.
+listen:
+  host: 0.0.0.0
+  port: 8080
+  public_url: https://@@GW_FQDN@@
+  trusted_proxies: ["@@SNET_AGW_CIDR@@", "100.100.0.0/17"]   # Application Gateway subnet, then the environment's ingress proxy (platform-reserved range, not the VNET subnet)
+
+oidc:
+  issuer: https://login.microsoftonline.com/@@TENANT_ID@@/v2.0
+  client_id: "@@ENTRA_CLIENT_ID@@"
+  client_secret: ${OIDC_CLIENT_SECRET}
+  groups_claim: groups            # Entra emits security group object IDs
+  allowed_groups: ["@@GROUP_DEVS_ID@@", "@@GROUP_RESTRICTED_ID@@", "@@GROUP_ADMINS_ID@@"]
+  email_claim: [email, preferred_username, upn]
+
+session:
+  jwt_secret: ${SESSION_JWT_SECRET}
+  ttl_hours: 8
+
+store:
+  postgres_url: postgres://@@PG_HOST@@:5432/@@PG_DB@@?sslmode=require
+  username: @@PG_ADMIN_USER@@
+  password: ${PG_PASSWORD}
+  readiness_grace_seconds: 180    # keeps /readyz green through a Postgres failover; tune to the measured failover time
+
+upstreams:
+  - provider: foundry
+    resource: @@FOUNDRY_NAME@@
+    auth: { use_azure_ad: true }    # user-assigned managed identity, selected by AZURE_CLIENT_ID
+
+auto_include_builtin_models: false
+models:
+  - id: claude-sonnet-4-6
+    label: Claude Sonnet 4.6
+    upstream_model:
+      foundry: @@MODEL_SONNET@@
+  - id: claude-haiku-4-5
+    label: Claude Haiku 4.5
+    upstream_model:
+      foundry: @@MODEL_HAIKU@@
+  - id: claude-opus-5.5
+    label: Claude Opus 5.5
+    upstream_model:
+      foundry: @@MODEL_OPUS@@
+  - id: claude-fable-5.1
+    label: Claude Fable 5.1
+    upstream_model:
+      foundry: @@MODEL_FABLE@@
+
+admin:
+  write_keys:
+    - { id: poc-script, key: "${ADMIN_WRITE_KEY}" }
+  admin_groups: ["@@GROUP_ADMINS_ID@@"]
+  blocked_message: "PoC spend cap reached. Ask the PoC owner to raise it."
+
+managed:
+  policies:
+    - match: { groups: ["@@GROUP_RESTRICTED_ID@@"] }
+      cli:
+        availableModels: [claude-haiku-4-5]
+        permissions:
+          deny: ["WebFetch", "WebSearch"]
+        allowedMcpServers: []
+        allowManagedMcpServersOnly: true
+
+    - match: { groups: ["@@GROUP_DEVS_ID@@"] }
+      cli:
+        availableModels: [claude-sonnet-4-6]
+        allowedMcpServers:
+          - { serverUrl: "https://learn.microsoft.com/api/mcp" }
+        allowManagedMcpServersOnly: true
+        managedMcpServers:            # pushed to every devs client (PoC: tests MCP distribution)
+          microsoft-learn:
+            type: http
+            url: https://learn.microsoft.com/api/mcp
+        strictKnownMarketplaces:
+          - { source: github, repo: anthropics/claude-plugins-official }
+        enabledPlugins:               # force-installed on every devs client (PoC: tests plugin distribution)
+          security-guidance@claude-plugins-official: true
+
+    - match: {}
+      desktop:                      # opts every policy in to Claude Desktop (/user/bootstrap); model list and denied tools are derived from cli
+        disableNonessentialServices: true
+        chatTabEnabled: true        # ignored once desktopHome is set; kept so removing desktopHome falls back to the Chat tab
+        desktopHome: standard       # Unified Claude (Chat and Cowork in one view); on by default for everyone from November 10, 2026
+        claudeAiImport:
+          enabled: true
+        managedMcpServers:
+        - name: microsoft-learn
+          transport: http
+          url: https://learn.microsoft.com/api/mcp
+        - name: coralogix
+          transport: http
+          url: https://api.eu1.coralogix.com/mgmt/api/v1/mcp
+        - name: figma
+          transport: http
+          url: https://mcp.figma.com/mcp
+          oauth: true
+          headers:
+            X-Figma-Plugin-Bundle: figma_prod@2_2_174
+        - name: atlassian
+          transport: http
+          url: https://mcp.atlassian.com/v2/mcp
+          oauth: true
+        - name: slack
+          transport: http
+          url: https://mcp.slack.com/mcp
+          oauth:
+            clientId: "1601185624273.8899143856786"
+            callbackPort: 3118
+            callbackHost: localhost
+        allowedPluginMarketplaces:
+        - source: github
+          repo: anthropics/claude-plugins-official
+          credentialKind: anonymous
+          installationPreference: available
+        isLocalDevMcpEnabled: true
+        isDesktopExtensionEnabled: false
+        isDesktopExtensionSignatureRequired: true
+        userPluginMarketplacesEnabled: false
+        userPluginUploadsEnabled: false
+        skillCreationEnabled: false
+      serve_to_desktop: true        # also serve the cli policy to Claude Code inside Desktop's Code tab (/managed/settings)
+      cli:
+        disableRemoteControl: true  # refuses claude remote-control, --remote-control, auto-start and the in-session toggle
+        allowedMcpServers: []         # base: no MCP server allowed. Group policies set their own list; add servers every group needs here later
+        allowManagedMcpServersOnly: true  # users cannot broaden the allowlist from their own settings
+        enforceAvailableModels: true  # otherwise Claude Code's default model (not in the lists below) gets a 400
+        availableModels: [claude-haiku-4-5]
+        strictKnownMarketplaces:
+        - source: github
+          repo: anthropics/claude-plugins-official
+        enabledPlugins:
+          security-guidance@claude-plugins-official: true
+          figma@claude-plugins-official: true
+          atlassian@claude-plugins-official: true
+          github@claude-plugins-official: true
+          slack@claude-plugins-official: true
+        permissions:
+          deny:
+            - "Bash(curl *)"
+            - "Bash(wget *)"
+            - "Bash(rm -rf *)"
+            - "Bash(git push *)"
+            - "Read(./.env)"
+            - "Read(./secrets/**)"
+          disableBypassPermissionsMode: disable
+        allowManagedPermissionRulesOnly: true

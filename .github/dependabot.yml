@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # The workflow pins actions by commit SHA; Dependabot proposes the bumps.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  # The gateway image base (debian:bookworm-slim).
+  - package-ecosystem: docker
+    directory: /gateway
+    schedule:
+      interval: weekly

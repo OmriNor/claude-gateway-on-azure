@@ -1,0 +1,286 @@
+<mxfile host="Electron" agent="copilot">
+  <diagram id="prod-arch" name="Production architecture">
+    <mxGraphModel dx="1630" dy="1010" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;strokeColor=none;fillColor=none;" value="Claude apps gateway on Azure" vertex="1">
+          <mxGeometry height="40" width="1100" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="lane" parent="1" style="swimlane;startSize=30;html=1;rounded=1;fillColor=#f5f5f5;strokeColor=#666666;swimlaneFillColor=#ffffff;fontStyle=1;fontSize=12;" value="Clients (corporate network)" vertex="1">
+          <mxGeometry height="370" width="240" x="20" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="dev" parent="lane" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/identity/Users.svg;" value="&lt;b&gt;Developers&lt;/b&gt;&lt;br&gt;Claude Code / Desktop&lt;br&gt;forced gateway login" vertex="1">
+          <mxGeometry height="48" width="48" x="96" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="vpn" parent="lane" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/networking/Virtual_Network_Gateways.svg;" value="&lt;b&gt;VPN → Hub VNET&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="48" x="96" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="dns" parent="lane" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/networking/DNS_Zones.svg;" value="&lt;b&gt;Private DNS (corporate)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="48" x="96" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="regA" parent="1" style="swimlane;startSize=30;html=1;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontStyle=1;fontSize=12;" value="Azure region A" vertex="1">
+          <mxGeometry height="750" width="1040" x="300" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="vnet" parent="regA" style="swimlane;startSize=30;html=1;rounded=1;align=left;spacingLeft=38;fillColor=#ffe6cc;strokeColor=#d79b00;swimlaneFillColor=#ffffff;fontStyle=1;fontSize=12;" value="VNet A · peered with Hub" vertex="1">
+          <mxGeometry height="680" width="720" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="vnetIco" parent="vnet" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Virtual_Networks.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="snAgw" parent="vnet" style="swimlane;startSize=30;html=1;rounded=1;align=left;spacingLeft=38;fillColor=#fff2cc;strokeColor=#d6b656;swimlaneFillColor=#ffffff;fontSize=11;" value="SNet-AGW" vertex="1">
+          <mxGeometry height="130" width="680" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="snAgwIco" parent="snAgw" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Subnet.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="agw" parent="snAgw" style="image;aspect=fixed;html=1;points=[];align=left;verticalAlign=middle;labelPosition=right;verticalLabelPosition=middle;spacingLeft=8;fontSize=11;image=img/lib/azure2/networking/Application_Gateways.svg;" value="&lt;b&gt;Application Gateway&lt;/b&gt;&lt;br&gt;one backend pool: ACA A + ACA B (Phase 2)" vertex="1">
+          <mxGeometry height="48" width="48" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="snAca" parent="vnet" style="swimlane;startSize=30;html=1;rounded=1;align=left;spacingLeft=38;fillColor=#fff2cc;strokeColor=#d6b656;swimlaneFillColor=#ffffff;fontSize=11;" value="SNet-ACA A" vertex="1">
+          <mxGeometry height="290" width="680" x="20" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="snAcaIco" parent="snAca" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Subnet.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="acaEnv" parent="snAca" style="swimlane;startSize=30;html=1;rounded=1;align=left;spacingLeft=38;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontSize=11;" value="Container Apps environment — internal, zone-redundant" vertex="1">
+          <mxGeometry height="240" width="640" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="acaEnvIco" parent="acaEnv" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/other/Container_App_Environments.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="ingress" parent="acaEnv" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="&lt;b&gt;ACA ingress&lt;/b&gt;&amp;nbsp;— zone-aware load balancing across replicas" vertex="1">
+          <mxGeometry height="40" width="600" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="app" parent="acaEnv" style="swimlane;startSize=25;html=1;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontSize=11;" value="App claude-gateway — ONE app, a replica per AZ" vertex="1">
+          <mxGeometry height="130" width="600" x="20" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="appIco" parent="app" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/other/Worker_Container_App.svg;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="6" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="rep1" parent="app" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Worker_Container_App.svg;" value="&lt;b&gt;Replica 1 · AZ 1&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="55" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="rep2" parent="app" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Worker_Container_App.svg;" value="&lt;b&gt;Replica 2 · AZ 2&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="200" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="rep3" parent="app" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Worker_Container_App.svg;" value="&lt;b&gt;Replica 3 · AZ 3&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="345" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets" parent="app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="&lt;b&gt;Secrets:&lt;/b&gt; Container App secrets" vertex="1">
+          <mxGeometry height="86" width="130" x="460" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="snPg" parent="vnet" style="swimlane;startSize=30;html=1;rounded=1;align=left;spacingLeft=38;fillColor=#fff2cc;strokeColor=#d6b656;swimlaneFillColor=#ffffff;fontSize=11;" value="SNet-PG A · delegated" vertex="1">
+          <mxGeometry height="150" width="340" x="20" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="snPgIco" parent="snPg" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Subnet.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="pgS" parent="snPg" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/databases/Azure_Database_PostgreSQL_Server.svg;" value="&lt;b&gt;Standby · AZ 2&lt;/b&gt;&lt;br&gt;synchronous" vertex="1">
+          <mxGeometry height="48" width="48" x="66" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="pgP" parent="snPg" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/databases/Azure_Database_PostgreSQL_Server.svg;" value="&lt;b&gt;Primary · AZ 1&lt;/b&gt;&lt;br&gt;General Purpose&lt;br&gt;zone-redundant HA" vertex="1">
+          <mxGeometry height="48" width="48" x="226" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="uami" parent="regA" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/identity/Managed_Identities.svg;" value="&lt;b&gt;User-assigned managed identity&lt;/b&gt;&lt;br&gt;shared by the app and the Application Gateway" vertex="1">
+          <mxGeometry height="48" width="48" x="866" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="kv" parent="regA" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/security/Key_Vaults.svg;" value="&lt;b&gt;Key Vault&lt;/b&gt;&lt;br&gt;listener certificate" vertex="1">
+          <mxGeometry height="48" width="48" x="866" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="egressNote" parent="regA" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontStyle=2;strokeColor=none;fillColor=none;" value="Egress: Azure default outbound access" vertex="1">
+          <mxGeometry height="40" width="260" x="760" y="437" as="geometry" />
+        </mxCell>
+        <mxCell id="mon" parent="regA" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/analytics/Log_Analytics_Workspaces.svg;" value="&lt;b&gt;Log Analytics + Azure Monitor&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="48" x="866" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="bak" parent="1" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Backup_Vault.svg;" value="&lt;b&gt;Automated backups&lt;/b&gt;&lt;br&gt;35-day point-in-time restore&lt;br&gt;geo-redundant copy: optional,&lt;br&gt;create-time only" vertex="1">
+          <mxGeometry height="48" width="48" x="96" y="675" as="geometry" />
+        </mxCell>
+        <mxCell id="ext" parent="1" style="swimlane;startSize=46;html=1;whiteSpace=wrap;rounded=1;fillColor=#f5f5f5;strokeColor=#666666;swimlaneFillColor=#ffffff;fontStyle=1;fontSize=12;" value="Additional services (External to VNet)" vertex="1">
+          <mxGeometry height="750" width="280" x="1400" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="entra" parent="ext" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Entra_Identity.svg;" value="&lt;b&gt;Microsoft Entra ID&lt;/b&gt;&lt;br&gt;OIDC sign-in and group claims" vertex="1">
+          <mxGeometry height="48" width="48" x="116" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="foundry" parent="ext" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/ai_machine_learning/AI_Foundry.svg;" value="&lt;b&gt;Microsoft Foundry&lt;/b&gt;&lt;br&gt;Claude deployments" vertex="1">
+          <mxGeometry height="48" width="48" x="116" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="acr" parent="ext" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/containers/Container_Registries.svg;" value="&lt;b&gt;Container Registry&lt;/b&gt;" vertex="1">
+          <mxGeometry height="48" width="48" x="116" y="386" as="geometry" />
+        </mxCell>
+        <mxCell id="regB" parent="1" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;align=right;spacingRight=10;fillColor=#f5f5f5;strokeColor=#666666;swimlaneFillColor=#ffffff;fontStyle=1;fontSize=12;" value="Region B — Phase 2 (planned)" vertex="1">
+          <mxGeometry height="620" width="1040" x="300" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="vnetB" parent="regB" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;align=left;spacingLeft=38;fillColor=#ffe6cc;strokeColor=#d79b00;swimlaneFillColor=#ffffff;fontStyle=1;fontSize=12;" value="VNet B · global peering with VNet A" vertex="1">
+          <mxGeometry height="560" width="720" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="vnetBIco" parent="vnetB" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Virtual_Networks.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="snAcaB" parent="vnetB" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;align=left;spacingLeft=38;fillColor=#fff2cc;strokeColor=#d6b656;swimlaneFillColor=#ffffff;fontSize=11;" value="SNet-ACA B" vertex="1">
+          <mxGeometry height="290" width="680" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="snAcaBIco" parent="snAcaB" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Subnet.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="acaEnvB" parent="snAcaB" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;align=left;spacingLeft=38;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontSize=11;" value="Container Apps environment B — internal, zone-redundant" vertex="1">
+          <mxGeometry height="240" width="640" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="acaEnvBIco" parent="acaEnvB" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/other/Container_App_Environments.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="ingressB" parent="acaEnvB" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="&lt;b&gt;ACA ingress&lt;/b&gt;&amp;nbsp;— zone-aware load balancing across replicas" vertex="1">
+          <mxGeometry height="40" width="600" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="appB" parent="acaEnvB" style="swimlane;startSize=25;html=1;rounded=1;dashed=1;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontSize=11;" value="App claude-gateway — same image, a replica per AZ" vertex="1">
+          <mxGeometry height="130" width="600" x="20" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="appBIco" parent="appB" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/other/Worker_Container_App.svg;" value="" vertex="1">
+          <mxGeometry height="20" width="20" x="6" y="2" as="geometry" />
+        </mxCell>
+        <mxCell id="repB1" parent="appB" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Worker_Container_App.svg;" value="&lt;b&gt;Replica 1 · AZ 1&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="55" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="repB2" parent="appB" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Worker_Container_App.svg;" value="&lt;b&gt;Replica 2 · AZ 2&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="200" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="repB3" parent="appB" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/other/Worker_Container_App.svg;" value="&lt;b&gt;Replica 3 · AZ 3&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="40" x="345" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="secretsB" parent="appB" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="&lt;b&gt;Secrets:&lt;/b&gt; same values as region A" vertex="1">
+          <mxGeometry height="86" width="130" x="460" y="34" as="geometry" />
+        </mxCell>
+        <mxCell id="snPgB" parent="vnetB" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;align=left;spacingLeft=38;fillColor=#fff2cc;strokeColor=#d6b656;swimlaneFillColor=#ffffff;fontSize=11;" value="SNet-PG B · delegated" vertex="1">
+          <mxGeometry height="150" width="340" x="20" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="snPgBIco" parent="snPgB" style="image;aspect=fixed;html=1;points=[];image=img/lib/azure2/networking/Subnet.svg;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="8" y="3" as="geometry" />
+        </mxCell>
+        <mxCell id="pgR" parent="snPgB" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/databases/Azure_Database_PostgreSQL_Server.svg;" value="&lt;b&gt;Read replica&lt;/b&gt; (asynchronous)&lt;br&gt;promoted by hand, forced if A is down&lt;br&gt;no HA until promoted" vertex="1">
+          <mxGeometry height="48" width="48" x="146" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="veW" parent="vnet" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="&lt;b&gt;Writer virtual endpoint&lt;/b&gt; (Phase 2)&lt;br&gt;both environments connect here;&lt;br&gt;always the current primary,&lt;br&gt;the replica after a promote" vertex="1">
+          <mxGeometry height="60" width="290" x="400" y="549" as="geometry" />
+        </mxCell>
+        <mxCell id="dnsZones" parent="ext" style="image;aspect=fixed;html=1;points=[];align=center;verticalAlign=top;verticalLabelPosition=bottom;labelPosition=center;fontSize=11;image=img/lib/azure2/networking/DNS_Zones.svg;" value="&lt;b&gt;Private DNS zones&lt;/b&gt; (global)&lt;br&gt;Postgres zone: linked to VNet A and B&lt;br&gt;(server, replica, writer endpoint)&lt;br&gt;environment zones: linked to VNet A" vertex="1">
+          <mxGeometry height="48" width="48" x="116" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="flipNote" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontStyle=2;strokeColor=none;fillColor=none;" value="Phase 2: environment B joins the same backend pool. Both environments use the writer endpoint (one primary, in region A). The read replica in region B is promoted by hand if the database is lost. A full region A loss also needs a gateway in B (not shown)." vertex="1">
+          <mxGeometry height="130" width="200" x="60" y="935" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="swimlane;startSize=30;html=1;rounded=1;fillColor=#f5f5f5;strokeColor=#666666;swimlaneFillColor=#ffffff;fontStyle=1;fontSize=12;" value="Flows and legend" vertex="1">
+          <mxGeometry height="270" width="280" x="1400" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="legendText" parent="legend" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;strokeColor=none;fillColor=none;" value="① DNS: hostname → AppGW private IP&lt;br&gt;② HTTPS 443, pinned leaf certificate&lt;br&gt;③ AppGW → ACA ingress, probe /readyz&lt;br&gt;④ Replica → PostgreSQL 5432 (TLS)&lt;br&gt;⑤ Replica → Upstream (Foundry) via default outbound&lt;br&gt;⑥ Gateway → Entra OIDC&lt;br&gt;⑦ Image pull from ACR (UAMI AcrPull, public endpoint)&lt;br&gt;⑧ AppGW reads the listener certificate from Key Vault (the shared identity, service endpoint on SNet-AGW)&lt;br&gt;⑨ PostgreSQL asynchronous replication to the read replica (Phase 2, over global peering)&lt;br&gt;&lt;b&gt;Solid&lt;/b&gt; = Phase 1 · &lt;b&gt;dashed&lt;/b&gt; = Phase 2 or optional" vertex="1">
+          <mxGeometry height="225" width="260" x="10" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="eDevVpn" edge="1" parent="1" source="dev" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="vpn" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="45" y="130" />
+              <mxPoint x="45" y="244" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eVpnAgw" edge="1" parent="1" source="vpn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="agw" value="②">
+          <mxGeometry relative="1" x="-0.51" as="geometry" />
+        </mxCell>
+        <mxCell id="eDnsAgw" edge="1" parent="1" source="dns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1;dashed=1;strokeColor=#333333;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.8333;entryDx=0;entryDy=0;" target="agw" value="①">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="354" />
+              <mxPoint x="280" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eAgwIngress" edge="1" parent="1" source="agw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8667;entryY=0;entryDx=0;entryDy=0;" target="ingress" value="③ HTTPS 443 · probe /readyz">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="384" y="284" />
+              <mxPoint x="900" y="284" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eIngressApp" edge="1" parent="1" source="ingress" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="app" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAcaPg" edge="1" parent="1" source="acaEnv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.3594;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="pgP" value="④ PostgreSQL 5432">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="75" y="-17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ePgSync" edge="1" parent="1" source="pgS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="pgP" value="sync">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ePgBak" edge="1" parent="1" source="snPg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.46;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="bak" value="automatic backups">
+          <mxGeometry relative="1" x="0.4" as="geometry" />
+        </mxCell>
+        <mxCell id="eAcaEntra" edge="1" parent="1" source="acaEnv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.2083;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="entra" value="⑥">
+          <mxGeometry relative="1" x="-0.5" as="geometry">
+            <Array as="points">
+              <mxPoint x="1355" y="400" />
+              <mxPoint x="1355" y="154" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eAcaFoundry" edge="1" parent="1" source="acaEnv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=12;labelBackgroundColor=#ffffff;exitX=1;exitY=0.375;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="foundry" value="⑤">
+          <mxGeometry relative="1" x="-0.417" as="geometry">
+            <Array as="points">
+              <mxPoint x="1370" y="440" />
+              <mxPoint x="1370" y="304" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eAcaAcr" edge="1" parent="1" source="acaEnv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5417;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="acr" value="⑦ image pull&amp;nbsp;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eKvAgw" edge="1" parent="1" source="kv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="agw" value="⑧ certificate (service endpoint)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="309" />
+              <mxPoint x="1060" y="210" />
+              <mxPoint x="384" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eAcaBPg" edge="1" parent="1" source="appB" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1;dashed=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="veW" value="④ from B: PostgreSQL 5432&lt;br&gt;via the writer endpoint">
+          <mxGeometry relative="1" x="-0.63" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="1145" />
+              <mxPoint x="1030" y="699" />
+            </Array>
+            <mxPoint x="80" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eAgwPoolB" edge="1" parent="1" source="agw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1;dashed=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="ingressB" value="③ pool member (Phase 2)">
+          <mxGeometry relative="1" x="0.41" as="geometry">
+            <Array as="points">
+              <mxPoint x="384" y="284" />
+              <mxPoint x="330" y="284" />
+              <mxPoint x="330" y="1040" />
+            </Array>
+            <mxPoint x="65" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ePeering" edge="1" parent="1" source="vnet" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=block;startFill=1;endArrow=block;endFill=1;strokeWidth=2;dashed=1;strokeColor=#d79b00;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.6667;exitY=1;exitDx=0;exitDy=0;entryX=0.6667;entryY=0;entryDx=0;entryDy=0;" target="vnetB" value="global VNet peering">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ePgReplica" edge="1" parent="1" source="snPg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1;dashed=1;strokeColor=#333333;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="pgR" value="⑨ async replication&lt;br&gt;(global peering)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="750" />
+              <mxPoint x="280" y="1344" />
+            </Array>
+            <mxPoint x="-45" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eVeWPg" edge="1" parent="1" source="veW" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1;dashed=1;strokeColor=#333333;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="pgP" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

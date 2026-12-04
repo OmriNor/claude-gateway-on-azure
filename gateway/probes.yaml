@@ -1,0 +1,21 @@
+      probes:
+      - type: Startup
+        httpGet:
+          path: /healthz
+          port: 8080
+        periodSeconds: 5
+        failureThreshold: 24
+      - type: Liveness
+        httpGet:
+          path: /healthz
+          port: 8080
+        periodSeconds: 10
+        timeoutSeconds: 3
+        failureThreshold: 3
+      - type: Readiness
+        httpGet:
+          path: /readyz
+          port: 8080
+        periodSeconds: 10
+        timeoutSeconds: 3
+        failureThreshold: 3

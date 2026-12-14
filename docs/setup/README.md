@@ -92,15 +92,29 @@ done   # each: Registered
 ```
 
 ### Upstream model provider
-- A Microsoft Foundry resource (`$FOUNDRY_NAME`, in `$FOUNDRY_RG`) in a region that offers Claude, with Claude model deployments. Deployment names must match `MODEL_SONNET`, `MODEL_HAIKU`, `MODEL_OPUS` and `MODEL_FABLE` in `env.sh` (the models in `gateway.yaml.tmpl`).  
-If you do not use a model, remove its entry and variable. Without a deployment, the gateway starts and users sign in, but a prompt for that model fails with `DeploymentNotFound`.
+- A Microsoft Foundry resource (`$FOUNDRY_NAME`, in `$FOUNDRY_RG`) with the following Claude deployments. Set the variables in `env.sh` to the actual deployment names, which can differ from the client-facing model IDs.
+
+  | Model | First choice | Failover |
+  | --- | --- | --- |
+  | Haiku 5.5 | Hosted on Azure (v2): `MODEL_HAIKU` | Hosted on Anthropic (v1): `MODEL_HAIKU_V1` |
+  | Sonnet 5.5 | Hosted on Azure (v2): `MODEL_SONNET` | Hosted on Anthropic (v1): `MODEL_SONNET_V1` |
+  | Opus 5.5 | Hosted on Azure (v2): `MODEL_OPUS` | Hosted on Anthropic (v1): `MODEL_OPUS_V1` |
+  | Fable 5.2 | Hosted on Anthropic (v1): `MODEL_FABLE` | None; no Azure-hosted equivalent |
+
+  Replace the mock v1 fallback names in `env.sh.example` when filling in `env.sh`. For each paired model, the two names must identify different deployments. Both upstreams use the same Foundry endpoint, so this does not protect against a shared endpoint outage. When failover uses v1, inference runs on Anthropic infrastructure outside Azure. See [Foundry hosting options](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/claude-models-hosting-comparison) and [gateway failover behavior](https://code.claude.com/docs/en/claude-apps-gateway-config#multiple-upstreams).
+
+  If upgrading an existing setup, update the deployment variables in `env.sh` for the versions above. Update any client settings that pin retired model IDs or use the old dotted Opus ID; the gateway now exposes `claude-opus-5-5`.
+
+  If you do not use a model, remove its entry, its upstream allowlist entries, and its deployment variables. A missing deployment can return `DeploymentNotFound` at inference time even if the gateway starts.
 - The gateway identity needs the `Foundry User` role (formerly `Azure AI User`) on the resource. Step 7 grants it to the user-assigned identity.
 
 ```bash
 az resource list --name "$FOUNDRY_NAME" --query "[0].resourceGroup" -o tsv   # fills FOUNDRY_RG
 az cognitiveservices account list-models -g "$FOUNDRY_RG" -n "$FOUNDRY_NAME" --query "[?format=='Anthropic'].name" -o tsv   # empty: the resource's region offers no Claude
-az cognitiveservices account deployment list -g "$FOUNDRY_RG" -n "$FOUNDRY_NAME" --query "[].name" -o tsv   # must include each MODEL_* name
+az cognitiveservices account deployment list -g "$FOUNDRY_RG" -n "$FOUNDRY_NAME" --query "[].{deployment:name,model:properties.model.name,version:properties.model.version}" -o table
 ```
+
+Check that each `MODEL_*` deployment name appears with the expected model and hosting version from the table.
 
 ### Identity provider
 - Microsoft Entra ID tenant that issues OIDC tokens.

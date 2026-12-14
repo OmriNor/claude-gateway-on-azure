@@ -24,28 +24,38 @@ store:
   readiness_grace_seconds: 180    # keeps /readyz green through a Postgres failover; tune to the measured failover time
 
 upstreams:
-  - provider: foundry
+  - name: foundry-azure
+    provider: foundry
     resource: @@FOUNDRY_NAME@@
     auth: { use_azure_ad: true }    # user-assigned managed identity, selected by AZURE_CLIENT_ID
+    models: [claude-sonnet-5-5, claude-haiku-5-5, claude-opus-5-5]
+  - name: foundry-anthropic
+    provider: foundry
+    resource: @@FOUNDRY_NAME@@
+    auth: { use_azure_ad: true }
+    models: [claude-sonnet-5-5, claude-haiku-5-5, claude-opus-5-5, claude-fable-5-2]
 
 auto_include_builtin_models: false
 models:
-  - id: claude-sonnet-4-6
-    label: Claude Sonnet 4.6
+  - id: claude-sonnet-5-5
+    label: Claude Sonnet 5.5
     upstream_model:
-      foundry: @@MODEL_SONNET@@
-  - id: claude-haiku-4-5
-    label: Claude Haiku 4.5
+      foundry-azure: @@MODEL_SONNET@@
+      foundry-anthropic: @@MODEL_SONNET_V1@@
+  - id: claude-haiku-5-5
+    label: Claude Haiku 5.5
     upstream_model:
-      foundry: @@MODEL_HAIKU@@
-  - id: claude-opus-5.5
+      foundry-azure: @@MODEL_HAIKU@@
+      foundry-anthropic: @@MODEL_HAIKU_V1@@
+  - id: claude-opus-5-5
     label: Claude Opus 5.5
     upstream_model:
-      foundry: @@MODEL_OPUS@@
-  - id: claude-fable-5.1
-    label: Claude Fable 5.1
+      foundry-azure: @@MODEL_OPUS@@
+      foundry-anthropic: @@MODEL_OPUS_V1@@
+  - id: claude-fable-5-2
+    label: Claude Fable 5.2
     upstream_model:
-      foundry: @@MODEL_FABLE@@
+      foundry-anthropic: @@MODEL_FABLE@@
 
 admin:
   write_keys:
@@ -57,7 +67,7 @@ managed:
   policies:
     - match: { groups: ["@@GROUP_RESTRICTED_ID@@"] }
       cli:
-        availableModels: [claude-haiku-4-5]
+        availableModels: [claude-haiku-5-5]
         permissions:
           deny: ["WebFetch", "WebSearch"]
         allowedMcpServers: []
@@ -65,7 +75,7 @@ managed:
 
     - match: { groups: ["@@GROUP_DEVS_ID@@"] }
       cli:
-        availableModels: [claude-sonnet-4-6]
+        availableModels: [claude-sonnet-5-5]
         allowedMcpServers:
           - { serverUrl: "https://learn.microsoft.com/api/mcp" }
         allowManagedMcpServersOnly: true
@@ -126,7 +136,7 @@ managed:
         allowedMcpServers: []         # base: no MCP server allowed. Group policies set their own list; add servers every group needs here later
         allowManagedMcpServersOnly: true  # users cannot broaden the allowlist from their own settings
         enforceAvailableModels: true  # otherwise Claude Code's default model (not in the lists below) gets a 400
-        availableModels: [claude-haiku-4-5]
+        availableModels: [claude-haiku-5-5]
         strictKnownMarketplaces:
         - source: github
           repo: anthropics/claude-plugins-official
